@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>ChronoCore | Premium Time Management</title>
+    
+    <!-- Premium Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        /* ==========================================================================
+           1. CORE VARIABLES & SLEEK MODERN PALETTE
+           ========================================================================== */
+        :root {
+            /* Dark Mode (Default) */
+            --bg-base: #020617;
+            --bg-surface: rgba(15, 23, 42, 0.6);
+            --bg-panel: rgba(30, 41, 59, 0.7);
+            --nav-bg: rgba(2, 6, 23, 0.85);
+            
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            
+            --primary: #6366f1;     /* Indigo */
+            --primary-glow: rgba(99, 102, 241, 0.4);
+            --accent: #0ea5e9;      /* Sky Blue */
+            --accent-glow: rgba(14, 165, 233, 0.4);
+            --tertiary: #8b5cf6;    /* Violet */
+            
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+
+            --input-bg: rgba(0, 0, 0, 0.3);
+            --btn-bg: rgba(255, 255, 255, 0.05);
+            --btn-hover: rgba(255, 255, 255, 0.1);
+            
+            --clock-face: rgba(15, 23, 42, 0.85);
+            --clock-border: rgba(255, 255, 255, 0.1);
+
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-highlight: rgba(255, 255, 255, 0.15);
+            --shadow-elevation: 0 20px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Outfit', sans-serif;
+            
+            --radius-sm: 12px;
+            --radius-md: 24px;
+            --radius-lg: 32px;
+            --radius-pill: 999px;
+            
+            --nav-h: 90px;
+            --mobile-nav-h: 80px;
+        }
+
+        [data-theme="light"] {
+            /* Light Mode */
+            --bg-base: #f8fafc;
+            --bg-surface: rgba(255, 255, 255, 0.85);
+            --bg-panel: rgba(255, 255, 255, 0.95);
+            --nav-bg: rgba(255, 255, 255, 0.9);
+            
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            
+            --primary: #4f46e5; 
+            --accent: #0284c7;
+            --tertiary: #7c3aed;
+
+            --input-bg: rgba(0, 0, 0, 0.03);
+            --btn-bg: rgba(0, 0, 0, 0.04);
+            --btn-hover: rgba(0, 0, 0, 0.08);
+
+            --clock-face: rgba(255, 255, 255, 0.95);
+            --clock-border: rgba(0, 0, 0, 0.1);
+            
+            --glass-border: rgba(0, 0, 0, 0.08);
+            --glass-highlight: rgba(255, 255, 255, 0.8);
+            --shadow-elevation: 0 20px 40px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 1);
+        }
+
+        /* ==========================================================================
+           2. RESET & GLOBAL STYLES
+           ========================================================================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: var(--font-body); background-color: var(--bg-base); color: var(--text-primary);
+            overflow-x: hidden; min-height: 100vh; line-height: 1.6; transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        /* Ambient Light Glow */
+        body::before {
+            content: ''; position: fixed; inset: 0; z-index: -3; pointer-events: none;
+            background: radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 40%),
+                        radial-gradient(circle at 85% 30%, rgba(14, 165, 233, 0.08) 0%, transparent 40%);
+            filter: blur(60px);
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-base); }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+        h1, h2, h3, h4, .display-font { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.5px; }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--accent), var(--primary), var(--tertiary));
+            background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: textShine 6s linear infinite;
+        }
+        @keyframes textShine { to { background-position: 200% center; } }
+
+        /* ==========================================================================
+           3. SINGLE PAGE APP (SPA) TRANSITIONS
+           ========================================================================== */
+        .page-section { display: none; width: 100%; min-height: 100vh; padding-top: var(--nav-h); padding-bottom: 120px; }
+        .page-section.active { display: block; animation: fadeUpIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes fadeUpIn { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
+
+        /* ==========================================================================
+           4. PREMIUM UI COMPONENTS
+           ========================================================================== */
+        .glass-panel {
+            background: var(--bg-surface); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border); border-top: 1px solid var(--glass-highlight);
+            border-radius: var(--radius-md); box-shadow: var(--shadow-elevation); transition: all 0.4s ease;
+        }
+
+        .btn-modern {
+            position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            padding: 14px 32px; font-family: var(--font-body); font-weight: 600; font-size: 1rem;
+            border-radius: var(--radius-pill); cursor: pointer; outline: none; border: 1px solid var(--glass-border);
+            background: var(--btn-bg); color: var(--text-primary); transition: all 0.3s ease; backdrop-filter: blur(10px);
+        }
+        .btn-modern:hover { background: var(--btn-hover); transform: translateY(-2px); border-color: var(--text-secondary); }
+        .btn-modern:active { transform: translateY(1px); }
+
+        .btn-modern.primary { background: linear-gradient(135deg, var(--primary), var(--tertiary)); color: #fff; border: none; box-shadow: 0 8px 20px var(--primary-glow); }
+        .btn-modern.primary:hover { box-shadow: 0 12px 25px var(--primary-glow); transform: translateY(-3px); border: none; }
+        .btn-modern.full-width { width: 100%; }
+
+        .icon-btn {
+            width: 46px; height: 46px; border-radius: 50%; display: flex; justify-content: center; align-items: center;
+            background: var(--btn-bg); border: 1px solid var(--glass-border); color: var(--text-primary);
+            cursor: pointer; transition: all 0.3s ease; font-size: 1.1rem;
+        }
+        .icon-btn:hover { background: var(--text-primary); color: var(--bg-base); transform: scale(1.05); }
+
+        .input-modern {
+            width: 100%; padding: 16px 20px; font-family: var(--font-body); font-size: 1rem;
+            background: var(--input-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-sm);
+            color: var(--text-primary); outline: none; transition: all 0.3s ease; margin-bottom: 20px;
+        }
+        .input-modern:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+        .input-modern::placeholder { color: var(--text-secondary); opacity: 0.7; }
+
+        /* ==========================================================================
+           5. DYNAMIC NAVIGATION
+           ========================================================================== */
+        .container { width: 100%; max-width: 1300px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 40px); }
+
+        header { position: fixed; top: 0; left: 0; width: 100%; height: var(--nav-h); z-index: 1000; display: flex; align-items: center; transition: all 0.4s ease; border-bottom: 1px solid transparent; }
+        header.scrolled { background: var(--nav-bg); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); border-bottom: 1px solid var(--glass-border); box-shadow: 0 4px 30px rgba(0,0,0,0.05); }
+        
+        .nav-inner { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+        .logo { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+        .logo i { font-size: 2rem; color: var(--accent); filter: drop-shadow(0 0 8px var(--accent-glow)); }
+        .logo-text { font-size: clamp(1.3rem, 2.5vw, 1.6rem); font-weight: 800; font-family: var(--font-display); letter-spacing: 0.5px; }
+
+        .nav-links { display: flex; gap: 5px; background: var(--btn-bg); padding: 6px; border-radius: var(--radius-pill); border: 1px solid var(--glass-border); backdrop-filter: blur(20px); }
+        .nav-links button { 
+            font-family: var(--font-body); font-size: 0.95rem; font-weight: 600; color: var(--text-secondary); 
+            transition: all 0.3s; background: none; border: none; cursor: pointer; padding: 10px 24px;
+            border-radius: var(--radius-pill);
+        }
+        .nav-links button:hover:not(.active) { color: var(--text-primary); background: var(--btn-hover); }
+        /* Highly Visible Active State */
+        .nav-links button.active { background: var(--primary); color: #fff; box-shadow: 0 4px 15px var(--primary-glow); }
+
+        /* Mobile App Bar */
+        .mobile-nav {
+            display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            width: calc(100% - 40px); max-width: 450px; height: var(--mobile-nav-h);
+            background: var(--nav-bg); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); z-index: 1000;
+            border: 1px solid var(--glass-border); border-radius: var(--radius-pill);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3); justify-content: space-around; align-items: center;
+            padding: 0 10px;
+        }
+        .m-nav-btn {
+            display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-secondary);
+            font-family: var(--font-body); font-size: 0.75rem; font-weight: 600; transition: all 0.3s ease;
+            background: none; border: none; cursor: pointer; padding: 10px; border-radius: 20px; width: 65px;
+        }
+        .m-nav-btn i { font-size: 1.3rem; transition: 0.3s; margin-bottom: 2px; }
+        .m-nav-btn.active { color: var(--primary); }
+        .m-nav-btn.active i { transform: translateY(-4px); color: var(--primary); filter: drop-shadow(0 0 5px var(--primary-glow)); }
+
+        @media (max-width: 992px) { .nav-links { display: none; } .mobile-nav { display: flex; } }
+
+        /* ==========================================================================
+           6. HERO BANNER SECTION & 3D CLOCK
+           ========================================================================== */
+        #hero-three-bg { position: fixed; inset: 0; z-index: -3; pointer-events: none; }
+
+        /* Beautiful Banner Image Layer */
+        .hero-banner-image {
+            position: absolute; top: 0; left: 0; right: 0; height: 110vh; z-index: -2;
+            background: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop') center/cover no-repeat;
+            opacity: 0.25; filter: saturate(1.2);
+            -webkit-mask-image: linear-gradient(to bottom, black 30%, transparent 100%);
+            mask-image: linear-gradient(to bottom, black 30%, transparent 100%);
+            pointer-events: none; transition: opacity 0.4s ease;
+        }
+        [data-theme="light"] .hero-banner-image { opacity: 0.15; filter: saturate(1) brightness(1.2); }
+
+        .hero-layout { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(40px, 5vw, 60px); align-items: center; min-height: calc(100vh - var(--nav-h)); position: relative; }
+        @media (max-width: 1024px) { .hero-layout { grid-template-columns: 1fr; text-align: center; padding-top: 10vh; } }
+
+        /* Glassmorphism Hero Card */
+        .banner-card {
+            padding: clamp(30px, 4vw, 50px); border-radius: var(--radius-lg);
+            background: var(--bg-surface); backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border); box-shadow: var(--shadow-elevation);
+        }
+
+        .magic-text-wrap { min-height: clamp(80px, 10vw, 120px); display: flex; align-items: center; margin-bottom: 20px; }
+        @media (max-width: 1024px) { .magic-text-wrap { justify-content: center; } }
+        .magic-text { font-size: clamp(3rem, 5.5vw, 5rem); font-family: var(--font-display); font-weight: 800; line-height: 1.1; color: var(--text-primary); position: relative; }
+        .magic-word { position: absolute; top: 50%; left: 0; transform: translateY(-50%); display: flex; gap: 2px; }
+        @media (max-width: 1024px) { .magic-word { left: 50%; transform: translate(-50%, -50%); } }
+        .magic-letter { opacity: 0; transform: translateY(20px); transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+        .magic-letter.in { opacity: 1; transform: translateY(0); }
+        .magic-letter.out { opacity: 0; transform: translateY(-20px); }
+
+        .hero-subtitle { font-size: clamp(1.05rem, 1.5vw, 1.2rem); color: var(--text-secondary); margin-bottom: 40px; line-height: 1.7; max-width: 500px; }
+        @media (max-width: 1024px) { .hero-subtitle { margin-left: auto; margin-right: auto; } }
+        
+        .hero-actions { display: flex; gap: 15px; flex-wrap: wrap; }
+        @media (max-width: 1024px) { .hero-actions { justify-content: center; } }
+
+        /* Upgraded Luxury 3D Clock */
+        .hero-clock-area { display: flex; justify-content: center; align-items: center; perspective: 1500px; width: 100%; aspect-ratio: 1; max-width: 480px; margin: 0 auto; position: relative; }
+        
+        .clock-3d-wrapper {
+            width: 85%; height: 85%; position: relative; transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); display: flex; justify-content: center; align-items: center;
+        }
+
+        /* Animated Glowing Aura */
+        .clock-3d-wrapper::before {
+            content: ''; position: absolute; inset: -15px; border-radius: 50%; z-index: -1;
+            background: conic-gradient(from 0deg, var(--primary), var(--accent), var(--tertiary), var(--primary));
+            animation: spinBg 6s linear infinite; filter: blur(15px); opacity: 0.6; transition: opacity 0.3s ease;
+        }
+        [data-theme="light"] .clock-3d-wrapper::before { opacity: 0.3; }
+        @keyframes spinBg { 100% { transform: rotate(360deg); } }
+        
+        .clock-3d-face {
+            width: 100%; height: 100%; border-radius: 50%; background: var(--clock-face);
+            border: 2px solid var(--clock-border); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.1), 0 25px 50px rgba(0,0,0,0.4);
+            transform-style: preserve-3d; position: relative; display: flex; justify-content: center; align-items: center;
+        }
+        [data-theme="light"] .clock-3d-face { box-shadow: inset 0 0 30px rgba(255,255,255,1), 0 20px 40px rgba(0,0,0,0.1); }
+
+        /* Inner Chronograph Dial */
+        .clock-inner-ring { position: absolute; inset: 20px; border-radius: 50%; border: 1px dashed var(--text-secondary); opacity: 0.2; transform: translateZ(5px); pointer-events: none; }
+
+        .clock-number { position: absolute; width: 100%; height: 100%; text-align: center; font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; color: var(--text-primary); transform-style: preserve-3d; }
+        .clock-number span { display: inline-block; padding-top: 6%; text-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        [data-theme="light"] .clock-number span { text-shadow: none; }
+
+        .clock-tick { position: absolute; width: 100%; height: 100%; text-align: center; transform-style: preserve-3d; }
+        .clock-tick::before { content: ''; position: absolute; top: 3%; left: 50%; transform: translateX(-50%); width: 2px; height: 10px; background: var(--text-secondary); border-radius: 2px; opacity: 0.5; }
+        .clock-tick.major::before { height: 16px; background: var(--primary); width: 4px; opacity: 1; box-shadow: 0 0 8px var(--primary-glow); }
+
+        /* Modern Clock Hands */
+        .clock-hand { position: absolute; bottom: 50%; left: 50%; transform-origin: bottom center; border-radius: 10px; transform-style: preserve-3d; box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+        .hand-hour { width: 8px; height: 24%; background: var(--text-primary); margin-left: -4px; z-index: 10; transition: transform 0.2s cubic-bezier(0.4, 2.08, 0.55, 0.44); }
+        .hand-minute { width: 6px; height: 36%; background: var(--text-secondary); margin-left: -3px; z-index: 11; transition: transform 0.2s cubic-bezier(0.4, 2.08, 0.55, 0.44); }
+        .hand-second { width: 2px; height: 44%; background: var(--accent); margin-left: -1px; z-index: 12; box-shadow: 0 0 15px var(--accent); }
+        .clock-center { position: absolute; top: 50%; left: 50%; width: 18px; height: 18px; border-radius: 50%; background: var(--bg-base); transform: translate(-50%, -50%) translateZ(10px); z-index: 13; border: 4px solid var(--accent); box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+
+        /* ==========================================================================
+           7. DASHBOARD & GOALS
+           ========================================================================== */
+        .section-header { margin-bottom: 40px; }
+        .section-title { font-size: clamp(2.2rem, 4vw, 3.5rem); margin-bottom: 8px; color: var(--text-primary); }
+        
+        .dashboard-grid { display: grid; grid-template-columns: 280px 1fr; gap: clamp(20px, 3vw, 35px); }
+        @media (max-width: 1024px) { .dashboard-grid { grid-template-columns: 1fr; } }
+
+        .sidebar { padding: 30px; display: flex; flex-direction: column; height: max-content; }
+        .sidebar-title { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 25px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; }
+        .cat-list { display: flex; flex-direction: column; gap: 8px; }
+        @media (max-width: 1024px) { .cat-list { flex-direction: row; flex-wrap: wrap; } }
+        
+        .cat-item {
+            padding: 14px 20px; border-radius: var(--radius-sm); cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+            background: transparent; transition: all 0.2s; font-weight: 500; font-size: 1rem; color: var(--text-secondary);
+        }
+        .cat-item:hover { background: var(--btn-bg); color: var(--text-primary); }
+        .cat-item.active { background: var(--primary); color: #fff; font-weight: 600; box-shadow: 0 4px 15px var(--primary-glow); }
+        .cat-item i.fa-folder { margin-right: 12px; opacity: 0.8; }
+        .cat-del { opacity: 0; color: #fff; padding: 5px; transition: 0.2s; }
+        .cat-item.active .cat-del { color: rgba(255,255,255,0.7); }
+        .cat-item.active .cat-del:hover { color: #fff; }
+        .cat-item:hover .cat-del { opacity: 1; color: var(--danger); }
+
+        .main-panel { padding: clamp(25px, 4vw, 40px); }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; margin-bottom: 40px; }
+        .stat-card {
+            padding: 25px; border-radius: var(--radius-md); background: var(--btn-bg);
+            border: 1px solid var(--glass-border); display: flex; flex-direction: column; position: relative; overflow: hidden;
+        }
+        .stat-info .val { font-size: 2.8rem; font-family: var(--font-display); font-weight: 800; color: var(--text-primary); line-height: 1; }
+        .stat-info .label { font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-top: 10px; font-weight: 600; }
+        .stat-icon { position: absolute; right: 20px; bottom: 20px; font-size: 3.5rem; color: var(--text-primary); opacity: 0.04; }
+
+        .goals-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 20px; border-bottom: 1px solid var(--glass-border); padding-bottom: 20px; }
+        .goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 25px; }
+        
+        .goal-card {
+            background: var(--bg-panel); border-radius: var(--radius-md);
+            padding: 25px; border: 1px solid var(--glass-border); position: relative;
+            transition: all 0.3s ease; display: flex; flex-direction: column; gap: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .goal-card:hover { transform: translateY(-5px); border-color: var(--primary); box-shadow: 0 15px 35px rgba(0,0,0,0.15); }
+        
+        .prio-indicator { position: absolute; top: 25px; right: 25px; padding: 4px 12px; font-size: 0.7rem; font-weight: 700; border-radius: var(--radius-pill); text-transform: uppercase; letter-spacing: 1px; }
+        .prio-high { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+        .prio-med { background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }
+        .prio-low { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
+
+        .goal-main { display: flex; align-items: flex-start; gap: 15px; cursor: pointer; margin-top: 10px; }
+        .custom-check { width: 26px; height: 26px; border: 2px solid var(--text-secondary); border-radius: 8px; display: flex; justify-content: center; align-items: center; transition: all 0.2s; flex-shrink: 0; margin-top: 2px; }
+        .goal-main:hover .custom-check { border-color: var(--primary); background: rgba(99, 102, 241, 0.1); }
+        .custom-check i { color: transparent; font-size: 12px; transform: scale(0); transition: all 0.2s; }
+        
+        .g-title { font-size: 1.2rem; font-weight: 600; line-height: 1.4; color: var(--text-primary); transition: 0.3s; padding-right: 10px; }
+        .g-desc { font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6; margin-top: 8px; }
+        
+        .g-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 15px; border-top: 1px dashed var(--glass-border); }
+        .g-tag { padding: 4px 12px; background: var(--btn-bg); border-radius: 6px; font-size: 0.8rem; font-weight: 500; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
+        
+        .goal-card.completed { opacity: 0.6; filter: grayscale(0.2); }
+        .goal-card.completed .custom-check { background: var(--primary); border-color: var(--primary); }
+        .goal-card.completed .custom-check i { color: #fff; transform: scale(1); }
+        .goal-card.completed .g-title { text-decoration: line-through; color: var(--text-secondary); }
+
+        .g-actions { position: absolute; bottom: 20px; right: 20px; display: flex; gap: 8px; opacity: 0; transition: 0.3s; }
+        .goal-card:hover .g-actions { opacity: 1; }
+        @media(max-width: 768px) { .g-actions { opacity: 1; position: static; margin-top: 15px; justify-content: flex-end; } }
+        .g-actions button { background: var(--bg-surface); border: 1px solid var(--glass-border); color: var(--text-secondary); cursor: pointer; width: 36px; height: 36px; border-radius: 10px; transition: 0.2s; }
+        .g-actions button:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .g-actions button.del:hover { background: var(--danger); border-color: var(--danger); }
+
+        /* ==========================================================================
+           8. HYPER FOCUS TIMER
+           ========================================================================== */
+        .timer-layout { display: flex; flex-direction: column; align-items: center; gap: 50px; padding: clamp(40px, 8vw, 80px) 20px; max-width: 900px; margin: 0 auto; }
+        
+        .presets { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; background: var(--btn-bg); padding: 8px; border-radius: var(--radius-pill); border: 1px solid var(--glass-border); }
+        .preset-btn { padding: 12px 28px; border-radius: var(--radius-pill); background: transparent; border: none; color: var(--text-secondary); font-family: var(--font-body); font-weight: 600; cursor: pointer; transition: all 0.3s; font-size: 0.95rem; }
+        .preset-btn:hover { color: var(--text-primary); }
+        .preset-btn.active { background: var(--primary); color: #fff; box-shadow: 0 4px 15px var(--primary-glow); }
+
+        .svg-clock-wrap { width: 100%; max-width: 420px; aspect-ratio: 1; position: relative; display: flex; justify-content: center; align-items: center; }
+        .svg-clock-face {
+            width: 100%; height: 100%; position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            border-radius: 50%; background: var(--bg-panel); border: 1px solid var(--glass-border);
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.1), 0 20px 40px rgba(0,0,0,0.2);
+        }
+        
+        .clock-ring { transform: rotate(-90deg); width: 100%; height: 100%; position: absolute; inset: 0; filter: drop-shadow(0 0 12px var(--accent-glow)); }
+        .clock-ring circle { fill: transparent; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+        .ring-bg { stroke: var(--glass-border); }
+        .ring-progress { stroke: url(#timerGradient); }
+        
+        .time-display { position: relative; z-index: 2; text-align: center; }
+        .time-val { font-size: clamp(4rem, 8vw, 5.5rem); font-family: var(--font-display); font-weight: 800; line-height: 1; letter-spacing: -2px; color: var(--text-primary); }
+        .time-status { font-size: 0.9rem; color: var(--accent); text-transform: uppercase; letter-spacing: 4px; margin-top: 15px; font-weight: 700; }
+
+        .timer-controls { display: flex; gap: 20px; }
+        .t-btn { width: 70px; height: 70px; border-radius: 50%; border: none; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 1.5rem; transition: all 0.3s ease; }
+        .btn-play { background: linear-gradient(135deg, var(--primary), var(--tertiary)); color: #fff; box-shadow: 0 10px 25px var(--primary-glow); }
+        .btn-reset { background: var(--btn-bg); border: 1px solid var(--glass-border); color: var(--text-primary); }
+        .btn-play:hover { transform: scale(1.08) translateY(-3px); box-shadow: 0 15px 30px var(--primary-glow); }
+        .btn-reset:hover { background: var(--btn-hover); transform: rotate(-180deg); }
+
+        /* ==========================================================================
+           9. EXPORT DATA
+           ========================================================================== */
+        .export-box { text-align: center; max-width: 800px; margin: 0 auto; padding: clamp(50px, 8vw, 80px) clamp(20px, 4vw, 40px); display: flex; flex-direction: column; align-items: center; }
+        .export-icon { font-size: 4.5rem; color: var(--primary); margin-bottom: 25px; filter: drop-shadow(0 10px 20px var(--primary-glow)); animation: floatIcon 4s ease-in-out infinite; }
+        @keyframes floatIcon { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+        .export-info { background: var(--btn-bg); border: 1px solid var(--glass-border); padding: 25px; border-radius: var(--radius-md); margin-bottom: 40px; display: inline-flex; align-items: flex-start; gap: 18px; font-size: 1rem; color: var(--text-secondary); text-align: left; }
+        .export-info i { font-size: 1.8rem; color: var(--accent); margin-top: 2px; }
+
+        .export-btns { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; width: 100%; }
+
+        /* Perfect Document Rendering */
+        .export-mode { background: #0f172a !important; color: #fff !important; }
+        .export-mode body::before, .export-mode #hero-three-bg, .export-mode .hero-banner-image { display: none !important; } 
+        .export-mode .glass-panel { background: #1e293b !important; border-color: rgba(255,255,255,0.1) !important; box-shadow: none !important; border-radius: 12px !important; }
+        .export-mode .page-section { display: block !important; animation: none !important; opacity: 1 !important; transform: none !important; padding-bottom: 30px !important; }
+        .export-mode #export-wrapper { width: 1200px !important; margin: 0 auto !important; padding: 20px !important; }
+        .export-mode .dashboard-grid { grid-template-columns: 280px 1fr !important; }
+        .export-mode .goals-grid { grid-template-columns: repeat(2, 1fr) !important; }
+        .export-mode .hero-layout { grid-template-columns: 1.1fr 0.9fr !important; text-align: left !important; }
+        .export-mode .text-primary, .export-mode .section-title { color: #fff !important; }
+
+        /* ==========================================================================
+           10. MODALS, TOASTS, & LOADER
+           ========================================================================== */
+        .modal-wrap { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; justify-content: center; align-items: center; z-index: 3000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; padding: 20px; }
+        .modal-wrap.active { opacity: 1; pointer-events: all; }
+        .modal-box { width: 100%; max-width: 550px; background: var(--bg-panel); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: clamp(30px, 5vw, 40px); box-shadow: 0 25px 50px rgba(0,0,0,0.5); transform: scale(0.95) translateY(20px); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); position: relative; }
+        .modal-wrap.active .modal-box { transform: scale(1) translateY(0); }
+        .close-btn { position: absolute; top: 20px; right: 20px; font-size: 1.5rem; color: var(--text-secondary); cursor: pointer; background: none; border: none; transition: 0.2s; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .close-btn:hover { background: var(--btn-bg); color: var(--text-primary); }
+
+        .toast { position: fixed; bottom: 120px; left: 50%; transform: translateX(-50%) translateY(20px); opacity: 0; background: var(--text-primary); color: var(--bg-base); padding: 14px 28px; border-radius: var(--radius-pill); display: flex; align-items: center; gap: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 4000; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); font-family: var(--font-body); font-weight: 600; font-size: 0.95rem; pointer-events: none; }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .toast-ico { width: 26px; height: 26px; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: #fff; font-size: 0.8rem; }
+
+        .loader { position: fixed; inset: 0; background: var(--bg-base); z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.6s ease; }
+        .loader-ring { width: 64px; height: 64px; border-radius: 50%; border: 4px solid var(--btn-bg); border-top-color: var(--primary); border-right-color: var(--accent); animation: spinLoader 1s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite; margin-bottom: 30px; }
+        @keyframes spinLoader { to { transform: rotate(360deg); } }
+
+        .form-row { display: flex; gap: 15px; flex-wrap: wrap; }
+        .form-row > * { flex: 1 1 150px; }
+    </style>
+</head>
+<body>
+
+    <!-- Assets -->
+    <audio id="alarmSound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
+
+    <!-- Initialization Screen -->
+    <div class="loader" id="loader">
+        <div class="loader-ring"></div>
+        <h2 class="display-font gradient-text" style="font-size: 1.8rem; letter-spacing: 2px;">CHRONOCORE</h2>
+    </div>
+
+    <!-- Alert Toast -->
+    <div class="toast" id="toast">
+        <div class="toast-ico" id="toast-ico"><i class="fas fa-check"></i></div>
+        <div class="toast-msg" id="toast-msg">Operation Successful</div>
+    </div>
+
+    <!-- Loading overlay for PDF Generation -->
+    <div class="modal-wrap" id="exportLoader">
+        <div style="display:flex; flex-direction: column; align-items: center; gap: 20px; text-align: center;">
+            <div class="loader-ring" style="margin: 0;"></div>
+            <h3 class="display-font" style="font-size: 1.4rem;">COMPILING REPORT</h3>
+            <p style="color:var(--text-secondary); font-size: 1rem;">Processing high-resolution layout...</p>
+        </div>
+    </div>
+
+    <!-- Beautiful Abstract Hero Banner Background (Sits behind UI) -->
+    <div class="hero-banner-image"></div>
+    
+    <!-- THREE.JS Dynamic Background (Sits farthest back) -->
+    <div id="hero-three-bg"></div>
+
+    <!-- Header / Navigation -->
+    <header id="header">
+        <div class="container nav-inner">
+            <div class="logo" onclick="navigate('hero')">
+                <i class="fas fa-layer-group"></i>
+                <div class="logo-text">ChronoCore</div>
+            </div>
+            <nav class="nav-links" id="desktopNav">
+                <button class="nav-btn active" data-target="hero">Overview</button>
+                <button class="nav-btn" data-target="dashboard">Objectives</button>
+                <button class="nav-btn" data-target="focus">Deep Focus</button>
+                <button class="nav-btn" data-target="export">Reports</button>
+            </nav>
+            <button class="icon-btn" onclick="toggleTheme()" title="Switch Theme">
+                <i class="fas fa-moon" id="themeIcon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav" id="mobileNav">
+        <button class="m-nav-btn active" data-target="hero"><i class="fas fa-home"></i><span>Home</span></button>
+        <button class="m-nav-btn" data-target="dashboard"><i class="fas fa-list-check"></i><span>Tasks</span></button>
+        <button class="m-nav-btn" data-target="focus"><i class="fas fa-stopwatch"></i><span>Focus</span></button>
+        <button class="m-nav-btn" data-target="export"><i class="fas fa-file-pdf"></i><span>Export</span></button>
+    </nav>
+
+
+    <!-- WRAPPER FOR SINGLE PAGE APP (And PDF Capture) -->
+    <main id="export-wrapper">
+        
+        <!-- ================== PAGE 1: HERO ================== -->
+        <section id="hero" class="page-section active">
+            <div class="container hero-layout">
+                <!-- Text Content inside a Glass Banner Card -->
+                <div class="hero-content banner-card">
+                    <h2 class="display-font" style="font-size: 1.1rem; color: var(--primary); margin-bottom: 12px; letter-spacing: 2px; text-transform: uppercase;">System Interface</h2>
+                    <div class="magic-text-wrap">
+                        <div class="magic-text" id="magicTextContainer"></div>
+                    </div>
+                    <p class="hero-subtitle">Optimize your workflow, execute high-priority objectives, and engage in absolute deep work within a beautifully crafted, distraction-free environment.</p>
+                    <div class="hero-actions">
+                        <button class="btn-modern primary" onclick="navigate('dashboard')">
+                            Initialize Tasks <i class="fas fa-arrow-right" style="margin-left: 5px;"></i>
+                        </button>
+                        <button class="btn-modern" onclick="navigate('focus')">
+                            Enter Flow State
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sleek Luxury 3D Clock -->
+                <div class="hero-clock-area">
+                    <div class="clock-3d-wrapper" id="clock3dWrapper">
+                        <div class="clock-3d-face" id="clock3dFace">
+                            <div class="clock-inner-ring"></div>
+                            <div class="clock-center"></div>
+                            <div class="clock-hand hand-hour" id="handHour"></div>
+                            <div class="clock-hand hand-minute" id="handMin"></div>
+                            <div class="clock-hand hand-second" id="handSec"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================== PAGE 2: DASHBOARD ================== -->
+        <section id="dashboard" class="page-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title display-font">Command Center</h2>
+                    <p style="color:var(--text-secondary); font-size:1.1rem;">Organize directives and track your daily momentum.</p>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <!-- Sidebar -->
+                    <aside class="glass-panel sidebar">
+                        <h3 class="sidebar-title">Directories</h3>
+                        <div class="cat-list" id="catList"></div>
+                        <button class="btn-modern" style="width: 100%; border-radius: var(--radius-sm); margin-top: 25px; padding: 12px;" onclick="openModal('catModal')">
+                            <i class="fas fa-plus"></i> New Folder
+                        </button>
+                    </aside>
+
+                    <!-- Main Area -->
+                    <div class="main-panel glass-panel">
+                        <!-- Stats Grid -->
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-info"><div class="val" id="stTotal">0</div><div class="label">Total Tasks</div></div>
+                                <i class="fas fa-list-check stat-icon"></i>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-info"><div class="val" id="stComp">0</div><div class="label">Completed</div></div>
+                                <i class="fas fa-circle-check stat-icon"></i>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-info"><div class="val" id="stStreak">0</div><div class="label">Day Streak</div></div>
+                                <i class="fas fa-fire-flame-curved stat-icon"></i>
+                            </div>
+                        </div>
+
+                        <!-- Goals Header -->
+                        <div class="goals-header">
+                            <h3 class="display-font" style="font-size: 1.6rem;"><span id="currentFilterText">All Tasks</span></h3>
+                            <button class="btn-modern primary" style="padding: 10px 24px;" onclick="openGoalModal()">
+                                <i class="fas fa-plus"></i> Add Task
+                            </button>
+                        </div>
+
+                        <!-- Grid -->
+                        <div class="goals-grid" id="goalsGrid"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================== PAGE 3: HYPER FOCUS ================== -->
+        <section id="focus" class="page-section">
+            <div class="container">
+                <div class="section-header" style="text-align: center;">
+                    <h2 class="section-title display-font">Deep Focus</h2>
+                    <p style="color:var(--text-secondary); font-size:1.1rem;">Eliminate distractions. Execute with precision.</p>
+                </div>
+                
+                <div class="glass-panel timer-layout">
+                    <div class="presets">
+                        <button class="preset-btn active" onclick="setTimer(25, this)">Pomodoro (25m)</button>
+                        <button class="preset-btn" onclick="setTimer(50, this)">Deep Work (50m)</button>
+                        <button class="preset-btn" onclick="setTimer(90, this)">Flow State (90m)</button>
+                        <button class="preset-btn" onclick="customTimer()">Custom</button>
+                    </div>
+
+                    <div class="svg-clock-wrap">
+                        <div class="svg-clock-face">
+                            <svg class="clock-ring" viewBox="0 0 450 450" preserveAspectRatio="xMidYMid meet">
+                                <defs>
+                                    <linearGradient id="timerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="var(--accent)" />
+                                        <stop offset="100%" stop-color="var(--primary)" />
+                                    </linearGradient>
+                                </defs>
+                                <circle class="ring-bg" cx="225" cy="225" r="210"></circle>
+                                <circle class="ring-progress" id="ringProgress" cx="225" cy="225" r="210" stroke-dasharray="1319.46" stroke-dashoffset="0"></circle>
+                            </svg>
+                            <div class="time-display">
+                                <div class="time-val" id="timeDisplay">25:00</div>
+                                <div class="time-status" id="timerStatus">Ready</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timer-controls">
+                        <button class="t-btn btn-reset" onclick="resetTimer()" aria-label="Reset Timer"><i class="fas fa-rotate-left"></i></button>
+                        <button class="t-btn btn-play" id="btnPlay" onclick="toggleTimer()" aria-label="Play Timer"><i class="fas fa-play" style="margin-left: 4px;"></i></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================== PAGE 4: EXTRACTION ================== -->
+        <section id="export" class="page-section">
+            <div class="container">
+                <div class="glass-panel export-box">
+                    <i class="fas fa-file-contract export-icon"></i>
+                    <h2 class="display-font" style="font-size: clamp(2.5rem, 5vw, 3.5rem); margin-bottom: 20px;">Generate Report</h2>
+                    
+                    <div class="export-info">
+                        <i class="fas fa-circle-info"></i>
+                        <div>
+                            <strong>Pixel-Perfect Document Extraction</strong><br>
+                            Compile your entire workflow, statistics, and objectives into a clean, high-resolution PDF or PNG. Perfect for end-of-week reviews or client reporting.
+                        </div>
+                    </div>
+                    
+                    <div class="export-btns">
+                        <button class="btn-modern primary" id="btnPdf" onclick="exportData('pdf')">
+                            <i class="fas fa-file-pdf"></i> Download PDF
+                        </button>
+                        <button class="btn-modern" id="btnPng" onclick="exportData('png')">
+                            <i class="fas fa-image"></i> Download PNG
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODALS -->
+    <div class="modal-wrap" id="catModal">
+        <div class="modal-box">
+            <button class="close-btn" aria-label="Close" onclick="closeModal('catModal')"><i class="fas fa-xmark"></i></button>
+            <h3 class="display-font" style="margin-bottom: 25px; font-size: 1.6rem;">New Directory</h3>
+            <form onsubmit="saveCategory(event)">
+                <input type="text" id="catInput" class="input-modern" placeholder="e.g., Project Alpha, Fitness..." required>
+                <button type="submit" class="btn-modern primary full-width">Create Folder</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-wrap" id="goalModal">
+        <div class="modal-box">
+            <button class="close-btn" aria-label="Close" onclick="closeModal('goalModal')"><i class="fas fa-xmark"></i></button>
+            <h3 class="display-font" id="goalModalTitle" style="margin-bottom: 25px; font-size: 1.6rem;">Initialize Task</h3>
+            <form onsubmit="saveGoal(event)" id="goalForm">
+                <input type="hidden" id="gId">
+                <input type="text" id="gTitle" class="input-modern" placeholder="Task Objective" required>
+                <textarea id="gDesc" class="input-modern" placeholder="Brief details or sub-steps..." rows="2"></textarea>
+                
+                <div class="form-row">
+                    <select id="gCat" class="input-modern" required></select>
+                    <select id="gPrio" class="input-modern" required>
+                        <option value="High">Priority: High</option>
+                        <option value="Medium" selected>Priority: Normal</option>
+                        <option value="Low">Priority: Low</option>
+                    </select>
+                </div>
+                <input type="time" id="gTime" class="input-modern">
+                <button type="submit" class="btn-modern primary full-width">Save Objective</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN SYSTEM LOGIC -->
+    <script>
+        /* ==========================================================================
+           1. CORE STATE & INITIALIZATION
+           ========================================================================== */
+        const STATE = {
+            categories: ['Work', 'Study', 'Health', 'Personal'],
+            goals: [],
+            filter: 'All',
+            streak: 0,
+            lastLogin: new Date().toDateString()
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            initUI();
+            build3DClock();
+            initThreeJSBg();
+            initMagicText();
+            renderCategories();
+            renderGoals();
+            
+            setTimeout(() => {
+                const loader = document.getElementById('loader');
+                loader.style.opacity = '0';
+                setTimeout(() => loader.style.display = 'none', 600);
+            }, 800); 
+        });
+
+        function loadState() {
+            try {
+                const data = localStorage.getItem('chronocore_data_v2');
+                if(data) {
+                    const parsed = JSON.parse(data);
+                    STATE.categories = parsed.categories || STATE.categories;
+                    STATE.goals = parsed.goals || [];
+                    const today = new Date().toDateString();
+                    if (parsed.lastLogin === today) {
+                        STATE.streak = parsed.streak || 0;
+                    } else {
+                        let yest = new Date(); yest.setDate(yest.getDate() - 1);
+                        if(parsed.lastLogin === yest.toDateString() && STATE.goals.some(g=>g.completed)) {
+                            STATE.streak = (parsed.streak || 0) + 1;
+                        } else if(!STATE.goals.some(g=>g.completed)) {
+                            STATE.streak = parsed.streak || 0;
+                        } else { STATE.streak = 0; }
+                        STATE.lastLogin = today;
+                    }
+                }
+            } catch(e) { console.error("Data load error", e); }
+        }
+
+        function saveState() { localStorage.setItem('chronocore_data_v2', JSON.stringify(STATE)); updateStats(); }
+
+        /* ==========================================================================
+           2. SPA NAVIGATION
+           ========================================================================== */
+        function navigate(targetId) {
+            document.querySelectorAll('.nav-btn, .m-nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if(btn.getAttribute('data-target') === targetId) btn.classList.add('active');
+            });
+
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+            const targetSection = document.getElementById(targetId);
+            if(targetSection) {
+                targetSection.classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        /* ==========================================================================
+           3. UI UTILITIES
+           ========================================================================== */
+        function initUI() {
+            if(localStorage.getItem('chronocore_theme') === 'light') {
+                document.documentElement.setAttribute('data-theme', 'light');
+                document.getElementById('themeIcon').classList.replace('fa-moon', 'fa-sun');
+            }
+
+            document.querySelectorAll('.nav-btn, .m-nav-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => navigate(e.currentTarget.getAttribute('data-target')));
+            });
+
+            window.addEventListener('scroll', () => {
+                const head = document.getElementById('header');
+                window.scrollY > 10 ? head.classList.add('scrolled') : head.classList.remove('scrolled');
+            });
+            updateStats();
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement; const icon = document.getElementById('themeIcon');
+            if (html.getAttribute('data-theme') === 'dark') {
+                html.setAttribute('data-theme', 'light'); icon.classList.replace('fa-moon', 'fa-sun'); localStorage.setItem('chronocore_theme', 'light');
+            } else {
+                html.setAttribute('data-theme', 'dark'); icon.classList.replace('fa-sun', 'fa-moon'); localStorage.setItem('chronocore_theme', 'dark');
+            }
+        }
+
+        function showToast(msg, type="success") {
+            const t = document.getElementById('toast'); 
+            document.getElementById('toast-msg').innerText = msg;
+            const ico = document.getElementById('toast-ico');
+            ico.innerHTML = type === 'success' ? '<i class="fas fa-check"></i>' : '<i class="fas fa-exclamation"></i>';
+            ico.style.background = type === 'success' ? 'var(--success)' : 'var(--danger)';
+            t.classList.add('show'); 
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        function animNum(id, end) {
+            const obj = document.getElementById(id); if(!obj) return;
+            let start = parseInt(obj.innerText) || 0; if(start === end) return;
+            const dur = 800; let startTs = null;
+            const step = ts => {
+                if(!startTs) startTs = ts; const prog = Math.min((ts - startTs)/dur, 1);
+                obj.innerText = Math.floor(prog * (end - start) + start);
+                if(prog < 1) requestAnimationFrame(step);
+            }; requestAnimationFrame(step);
+        }
+
+        /* ==========================================================================
+           4. MAGIC TEXT & LUXURY 3D CLOCK
+           ========================================================================== */
+        const magicWords = ["MASTER TIME", "DEEP FOCUS", "ACHIEVE GOALS", "STAY DRIVEN"];
+        let mIdx = 0;
+        function initMagicText() {
+            const container = document.getElementById('magicTextContainer');
+            function buildWord(word) {
+                const wDiv = document.createElement('div'); wDiv.className = 'magic-word';
+                word.split('').forEach((char, i) => {
+                    const s = document.createElement('span'); s.className = 'magic-letter';
+                    s.innerHTML = char === ' ' ? '&nbsp;' : char; s.style.transitionDelay = `${i * 0.03}s`;
+                    wDiv.appendChild(s);
+                }); return wDiv;
+            }
+            function animateNext() {
+                const oldWord = container.querySelector('.magic-word');
+                if(oldWord) {
+                    oldWord.querySelectorAll('.magic-letter').forEach((l, i) => {
+                        l.classList.remove('in'); l.classList.add('out'); l.style.transitionDelay = `${i * 0.02}s`;
+                    }); setTimeout(() => oldWord.remove(), 600);
+                }
+                const newWord = buildWord(magicWords[mIdx]); container.appendChild(newWord);
+                void newWord.offsetWidth; 
+                newWord.querySelectorAll('.magic-letter').forEach(l => l.classList.add('in'));
+                mIdx = (mIdx + 1) % magicWords.length; setTimeout(animateNext, 4000);
+            } animateNext();
+        }
+
+        function build3DClock() {
+            const face = document.getElementById('clock3dFace');
+            const wrapper = document.getElementById('clock3dWrapper');
+            const hH = document.getElementById('handHour');
+            const hM = document.getElementById('handMin');
+            const hS = document.getElementById('handSec');
+
+            // Draw Numbers
+            for(let i=1; i<=12; i++) {
+                const num = document.createElement('div'); num.className = 'clock-number';
+                num.style.transform = `rotate(${i*30}deg) translateZ(10px)`;
+                const span = document.createElement('span'); span.innerText = i;
+                span.style.transform = `rotate(${-i*30}deg)`; 
+                num.appendChild(span); face.appendChild(num);
+            }
+            // Draw Ticks
+            for(let i=0; i<60; i++) {
+                if(i%5 === 0) continue; 
+                const tick = document.createElement('div'); tick.className = 'clock-tick';
+                if(i%15===0) tick.classList.add('major');
+                tick.style.transform = `rotate(${i*6}deg) translateZ(5px)`;
+                face.appendChild(tick);
+            }
+
+            function updateClock() {
+                const d = new Date(); 
+                const ms = d.getMilliseconds();
+                const s = d.getSeconds() + ms/1000; 
+                const m = d.getMinutes() + s/60; 
+                const h = d.getHours() % 12 + m/60;
+
+                hH.style.transform = `rotate(${h*30}deg) translateZ(15px)`;
+                hM.style.transform = `rotate(${m*6}deg) translateZ(20px)`;
+                hS.style.transform = `rotate(${s*6}deg) translateZ(25px)`;
+                
+                requestAnimationFrame(updateClock);
+            } updateClock();
+
+            // Parallax desktop hover effect
+            if(window.matchMedia("(pointer: fine)").matches) {
+                wrapper.addEventListener('mousemove', e => {
+                    const rect = wrapper.getBoundingClientRect();
+                    const x = e.clientX - rect.left - rect.width/2; const y = e.clientY - rect.top - rect.height/2;
+                    const rotX = -(y / (rect.height/2)) * 20; const rotY = (x / (rect.width/2)) * 20;
+                    wrapper.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.05)`;
+                });
+                wrapper.addEventListener('mouseleave', () => {
+                    wrapper.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)`;
+                });
+            }
+        }
+
+        /* ==========================================================================
+           5. DASHBOARD DATA LOGIC
+           ========================================================================== */
+        function renderCategories() {
+            const list = document.getElementById('catList'); const select = document.getElementById('gCat');
+            list.innerHTML = ''; select.innerHTML = '';
+            list.innerHTML += `<div class="cat-item ${STATE.filter === 'All' ? 'active' : ''}" onclick="filterData('All')"><div><i class="fas fa-layer-group"></i> All Tasks</div></div>`;
+            STATE.categories.forEach((cat, idx) => {
+                list.innerHTML += `<div class="cat-item ${STATE.filter === cat ? 'active' : ''}" onclick="filterData('${cat}')"><div><i class="fas fa-folder"></i> ${cat}</div><i class="fas fa-trash-can cat-del" onclick="deleteCategory(event, ${idx})"></i></div>`;
+                select.innerHTML += `<option value="${cat}">${cat}</option>`;
+            });
+        }
+
+        function filterData(f) { STATE.filter = f; document.getElementById('currentFilterText').innerText = f === 'All' ? 'All Tasks' : `${f}`; renderCategories(); renderGoals(); }
+
+        function updateStats() {
+            const tot = STATE.goals.length; const comp = STATE.goals.filter(g => g.completed).length;
+            animNum('stTotal', tot); animNum('stComp', comp); animNum('stStreak', STATE.streak);
+        }
+
+        function renderGoals() {
+            const grid = document.getElementById('goalsGrid'); grid.innerHTML = '';
+            let data = STATE.filter === 'All' ? STATE.goals : STATE.goals.filter(g => g.category === STATE.filter);
+            if(data.length === 0) { grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-secondary); padding: 40px; border: 1px dashed var(--glass-border); border-radius: var(--radius-md);">No active tasks in this view.</div>`; return; }
+            
+            const pMap = { "High": 3, "Medium": 2, "Low": 1 };
+            data.sort((a,b) => { if(a.completed === b.completed) return pMap[b.priority] - pMap[a.priority]; return a.completed ? 1 : -1; });
+            
+            data.forEach(g => {
+                const pCls = g.priority === 'High' ? 'prio-high' : (g.priority === 'Medium' ? 'prio-med' : 'prio-low');
+                const checked = g.completed ? 'completed' : '';
+                grid.innerHTML += `
+                    <div class="goal-card ${checked}">
+                        <div class="prio-indicator ${pCls}">${g.priority}</div>
+                        <div class="goal-main" onclick="toggleGoal('${g.id}')">
+                            <div class="custom-check"><i class="fas fa-check"></i></div>
+                            <div>
+                                <div class="g-title">${g.title}</div>
+                                ${g.desc ? `<div class="g-desc">${g.desc}</div>` : ''}
+                            </div>
+                        </div>
+                        <div class="g-meta">
+                            <div class="g-tag"><i class="far fa-folder"></i> ${g.category}</div>
+                            ${g.time ? `<div class="g-tag"><i class="far fa-clock"></i> ${g.time}</div>` : ''}
+                        </div>
+                        <div class="g-actions">
+                            <button onclick="editGoal('${g.id}')" aria-label="Edit"><i class="fas fa-pen"></i></button>
+                            <button class="del" onclick="deleteGoal('${g.id}')" aria-label="Delete"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function saveCategory(e) {
+            e.preventDefault(); const val = document.getElementById('catInput').value.trim();
+            if(val && !STATE.categories.includes(val)) { STATE.categories.push(val); saveState(); renderCategories(); closeModal('catModal'); document.getElementById('catInput').value = ''; showToast("Folder created"); }
+        }
+        function deleteCategory(e, idx) {
+            e.stopPropagation(); const cat = STATE.categories[idx];
+            if(confirm(`Delete folder '${cat}'? Tasks will move to general.`)) {
+                STATE.categories.splice(idx, 1); STATE.goals.forEach(g => { if(g.category === cat) g.category = STATE.categories[0] || 'General'; });
+                if(STATE.filter === cat) filterData('All'); else { saveState(); renderCategories(); renderGoals(); } showToast("Folder deleted", "error");
+            }
+        }
+
+        function openGoalModal() {
+            document.getElementById('goalForm').reset(); document.getElementById('gId').value = ''; document.getElementById('goalModalTitle').innerText = 'New Task';
+            if(STATE.filter !== 'All' && STATE.categories.includes(STATE.filter)) document.getElementById('gCat').value = STATE.filter; openModal('goalModal');
+        }
+
+        function saveGoal(e) {
+            e.preventDefault(); const id = document.getElementById('gId').value;
+            const obj = {
+                id: id || 'g_' + Date.now(), title: document.getElementById('gTitle').value, desc: document.getElementById('gDesc').value,
+                category: document.getElementById('gCat').value || STATE.categories[0], priority: document.getElementById('gPrio').value,
+                time: document.getElementById('gTime').value, completed: false
+            };
+            if(id) { const idx = STATE.goals.findIndex(x => x.id === id); obj.completed = STATE.goals[idx].completed; STATE.goals[idx] = obj; showToast("Task updated"); }
+            else { STATE.goals.push(obj); showToast("Task created"); } saveState(); renderGoals(); closeModal('goalModal');
+        }
+
+        function editGoal(id) {
+            const g = STATE.goals.find(x => x.id === id);
+            if(g) {
+                document.getElementById('gId').value = g.id; document.getElementById('gTitle').value = g.title; document.getElementById('gDesc').value = g.desc;
+                document.getElementById('gCat').value = g.category; document.getElementById('gPrio').value = g.priority; document.getElementById('gTime').value = g.time;
+                document.getElementById('goalModalTitle').innerText = 'Edit Task'; openModal('goalModal');
+            }
+        }
+
+        function deleteGoal(id) {
+            if(confirm("Remove this task?")) { STATE.goals = STATE.goals.filter(g => g.id !== id); saveState(); renderGoals(); showToast("Task removed", "error"); }
+        }
+
+        function toggleGoal(id) {
+            const g = STATE.goals.find(x => x.id === id);
+            if(g) {
+                g.completed = !g.completed; if(g.completed && STATE.streak === 0) STATE.streak = 1;
+                saveState(); renderGoals(); 
+            }
+        }
+
+        /* ==========================================================================
+           6. TIMER LOGIC
+           ========================================================================== */
+        let tInterval; let tTotal = 25 * 60; let tRem = tTotal; let tRunning = false;
+        const cRing = document.getElementById('ringProgress');
+        const cCirc = 210 * 2 * Math.PI; cRing.style.strokeDasharray = `${cCirc} ${cCirc}`;
+
+        function updateTimerUI() {
+            const m = Math.floor(tRem / 60).toString().padStart(2,'0'); const s = (tRem % 60).toString().padStart(2,'0');
+            document.getElementById('timeDisplay').innerText = `${m}:${s}`; cRing.style.strokeDashoffset = cCirc - (tRem / tTotal) * cCirc;
+        }
+
+        function setTimer(mins, el) {
+            pauseTimer(); tTotal = mins * 60; tRem = tTotal; updateTimerUI();
+            if(el) { document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); }
+            document.getElementById('timerStatus').innerText = 'Ready';
+        }
+
+        function customTimer() {
+            const v = prompt("Enter duration in minutes:", "30");
+            if(v && !isNaN(v) && v>0) { document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active')); setTimer(parseInt(v)); }
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('btnPlay');
+            if(tRunning) { pauseTimer(); return; }
+            if(tRem <= 0) tRem = tTotal; tRunning = true; btn.innerHTML = '<i class="fas fa-pause"></i>';
+            document.getElementById('timerStatus').innerText = 'Focusing...';
+            
+            tInterval = setInterval(() => {
+                tRem--; updateTimerUI();
+                if(tRem <= 0) {
+                    pauseTimer(); 
+                    const audio = document.getElementById('alarmSound');
+                    if(audio) audio.play().catch(e=>{}); 
+                    document.getElementById('timerStatus').innerText = 'Complete';
+                    showToast("Session Complete. Take a break!");
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            clearInterval(tInterval); tRunning = false; document.getElementById('btnPlay').innerHTML = '<i class="fas fa-play" style="margin-left: 4px;"></i>';
+            if(tRem > 0 && tRem !== tTotal) document.getElementById('timerStatus').innerText = 'Paused';
+        }
+
+        function resetTimer() { pauseTimer(); tRem = tTotal; updateTimerUI(); document.getElementById('timerStatus').innerText = 'Ready'; }
+        updateTimerUI();
+
+        /* ==========================================================================
+           7. THREE.JS SERENE STARDUST BACKGROUND
+           ========================================================================== */
+        let bgRenderer, bgScene, bgCam, particles;
+        const pCount = window.innerWidth < 768 ? 400 : 800;
+
+        function initThreeJSBg() {
+            const cont = document.getElementById('hero-three-bg'); 
+            bgScene = new THREE.Scene(); bgScene.fog = new THREE.FogExp2(0x020617, 0.015);
+            bgCam = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            bgRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+            bgRenderer.setSize(window.innerWidth, window.innerHeight); bgRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            cont.appendChild(bgRenderer.domElement);
+
+            const pGeo = new THREE.BufferGeometry(); 
+            const pPos = new Float32Array(pCount * 3);
+            
+            for(let i=0; i<pCount; i++) {
+                pPos[i*3] = (Math.random()-0.5)*150;
+                pPos[i*3+1] = (Math.random()-0.5)*150;
+                pPos[i*3+2] = (Math.random()-0.5)*100;
+            }
+            pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+            
+            const canvas = document.createElement('canvas'); canvas.width=16; canvas.height=16;
+            const ctx = canvas.getContext('2d');
+            const grad = ctx.createRadialGradient(8,8,0,8,8,8);
+            grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = grad; ctx.fillRect(0,0,16,16);
+            const tex = new THREE.CanvasTexture(canvas);
+
+            const partMat = new THREE.PointsMaterial({ 
+                size: window.innerWidth < 768 ? 1.5 : 2.5, 
+                map: tex, transparent: true, opacity: 0.5, 
+                blending: THREE.AdditiveBlending, depthWrite: false, color: 0x0ea5e9
+            });
+            particles = new THREE.Points(pGeo, partMat); bgScene.add(particles);
+
+            bgCam.position.z = 50; let mx=0, my=0;
+            if(window.matchMedia("(pointer: fine)").matches) {
+                document.addEventListener('mousemove', e => { mx = (e.clientX/window.innerWidth)*2-1; my = -(e.clientY/window.innerHeight)*2+1; });
+            }
+
+            function anim() {
+                requestAnimationFrame(anim);
+                particles.rotation.y += 0.0005;
+                particles.rotation.x += 0.0002;
+                bgCam.position.x += (mx * 2 - bgCam.position.x) * 0.05;
+                bgCam.position.y += (my * 2 - bgCam.position.y) * 0.05;
+                bgCam.lookAt(bgScene.position);
+                bgRenderer.render(bgScene, bgCam);
+            } anim();
+            
+            window.addEventListener('resize', () => { 
+                bgCam.aspect = window.innerWidth/window.innerHeight; bgCam.updateProjectionMatrix(); 
+                bgRenderer.setSize(window.innerWidth, window.innerHeight); 
+            });
+        }
+
+        /* ==========================================================================
+           8. PDF/PNG EXPORT
+           ========================================================================== */
+        window.jsPDF = window.jspdf.jsPDF;
+        
+        async function exportData(type) {
+            const loader = document.getElementById('exportLoader');
+            loader.classList.add('active');
+
+            try {
+                const prevFilter = STATE.filter;
+                if(prevFilter !== 'All') filterData('All');
+
+                const wrap = document.getElementById('export-wrapper');
+                const head = document.getElementById('header');
+                const mNav = document.getElementById('mobileNav');
+                
+                head.style.display = 'none'; mNav.style.display = 'none';
+                document.body.classList.add('export-mode');
+
+                await new Promise(r => setTimeout(r, 300));
+
+                const canvas = await html2canvas(wrap, {
+                    scale: 2, useCORS: true, backgroundColor: '#0f172a', windowWidth: 1200
+                });
+
+                head.style.display = 'flex'; if(window.innerWidth<=992) mNav.style.display = 'flex';
+                document.body.classList.remove('export-mode');
+                if(prevFilter !== 'All') filterData(prevFilter);
+
+                const imgData = canvas.toDataURL('image/png', 1.0);
+
+                if (type === 'png') {
+                    const l = document.createElement('a'); l.download = 'ChronoCore-Report.png'; l.href = imgData; l.click();
+                    showToast("PNG Downloaded");
+                } else {
+                    const pdf = new jsPDF('p', 'mm', 'a4');
+                    const pdfWidth = pdf.internal.pageSize.getWidth();
+                    const pdfHeight = pdf.internal.pageSize.getHeight();
+                    const imgHeight = (canvas.height * pdfWidth) / canvas.width;
+                    let heightLeft = imgHeight; let position = 0;
+
+                    pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+                    heightLeft -= pdfHeight;
+
+                    while (heightLeft > 0) {
+                        position = heightLeft - imgHeight;
+                        pdf.addPage();
+                        pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+                        heightLeft -= pdfHeight;
+                    }
+                    pdf.save('ChronoCore-Report.pdf');
+                    showToast("PDF Downloaded");
+                }
+            } catch(e) {
+                console.error(e); showToast("Export Failed", "error");
+                document.getElementById('header').style.display = 'flex';
+                if(window.innerWidth<=992) document.getElementById('mobileNav').style.display = 'flex';
+                document.body.classList.remove('export-mode');
+            } finally { loader.classList.remove('active'); }
+        }
+    </script>
+</body>
+</html>
